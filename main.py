@@ -134,10 +134,10 @@ def solve_exact_milp(data: InputData, time_limit: Optional[int] = None) -> Solut
         )
     ), "Total_Cost"
 
-    # sum_j x_jr >= b_r, for all r in C
+    # sum_j x_jr == b_r, for all r in C
     for r in data.consumers:
         model += (
-            pulp.lpSum(flow_2_c[(j, r)] for j in data.stage2) >= data.demand[r],
+            pulp.lpSum(flow_2_c[(j, r)] for j in data.stage2) == data.demand[r],
             f"Demand_{r}",
         )
 
@@ -157,11 +157,11 @@ def solve_exact_milp(data: InputData, time_limit: Optional[int] = None) -> Solut
             f"Capacity_Stage2_Input_{j}",
         )
 
-    # sum_r x_jr <= sum_i x_ij, for all j in M2
+    # sum_r x_jr == sum_i x_ij, for all j in M2
     for j in data.stage2:
         model += (
             pulp.lpSum(flow_2_c[(j, r)] for r in data.consumers)
-            <= pulp.lpSum(flow_1_2[(i, j)] for i in data.stage1),
+            == pulp.lpSum(flow_1_2[(i, j)] for i in data.stage1),
             f"Balance_Stage2_{j}",
         )
 
